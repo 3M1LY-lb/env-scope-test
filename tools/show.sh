@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-echo alpha
+echo bravo
