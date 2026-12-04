@@ -1,0 +1,27 @@
+name: caller
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  no-secrets:
+    uses: ./.github/workflows/called.yml
+    with:
+      push: true
+
+  inherit:
+    uses: ./.github/workflows/called.yml
+    with:
+      push: true
+    secrets: inherit
+
+  explicit:
+    uses: ./.github/workflows/called.yml
+    with:
+      push: true
+    secrets:
+      TEST_TOKEN: ${{ secrets.TEST_TOKEN }}

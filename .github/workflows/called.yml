@@ -1,0 +1,44 @@
+name: called
+
+on:
+  workflow_dispatch:
+  pull_request:
+  workflow_call:
+    inputs:
+      push:
+        type: boolean
+        default: false
+    secrets:
+      TEST_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print the secret length
+        env:
+          TOKEN: ${{ secrets.TEST_TOKEN }}
+        run: echo "compile secret length=${#TOKEN}"
+
+  push:
+    needs: compile
+    if: github.event_name == 'workflow_dispatch' || inputs.push
+    environment: main-only
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the ref
+        run: |
+          git init -q .
+          git fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY}" "${GITHUB_REF}"
+          git checkout -q FETCH_HEAD
+          echo "ref=${GITHUB_REF} sha=$(git rev-parse HEAD)"
+      - name: Run show.sh
+        run: bash tools/show.sh
+      - name: Print the secret length
+        env:
+          TOKEN: ${{ secrets.TEST_TOKEN }}
+        run: echo "push secret length=${#TOKEN}"
